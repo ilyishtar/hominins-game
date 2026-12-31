@@ -1,0 +1,25 @@
+// Simplified Chinese dictionary (early-era milestones, chronicle triage): English template → 简体中文
+window.I18N_DICT = window.I18N_DICT || {};
+window.I18N_DICT.zh = Object.assign(window.I18N_DICT.zh || {}, {
+  "Leave Africa": "走出非洲",
+  "Your people have walked out of Africa, as Homo erectus did by 1.8 million years ago.": "你的族群已走出非洲，正如直立人在 180 万年前所做的那样。",
+  "Reach the Caucasus (Dmanisi)": "抵达高加索（德马尼西）",
+  "Your people have reached the southern Caucasus, where the Dmanisi hominins lived 1.8 million years ago.": "你的族群已抵达南高加索——180 万年前德马尼西人族曾在此生活。",
+  "Reach East Asia": "抵达东亚",
+  "Your people have reached East Asia, home of the Lantian and Zhoukoudian Homo erectus.": "你的族群已抵达东亚，那里是蓝田人与周口店直立人的家园。",
+  "Reach Java": "抵达爪哇",
+  "Your people have reached Java, where Homo erectus lived for over a million years (Sangiran, Trinil, Ngandong).": "你的族群已抵达爪哇，直立人在那里生活了一百多万年（桑吉兰、特里尼尔、昂栋）。",
+  "Brain of 900 cc": "脑容量达 900 毫升",
+  "Your people's brains average 900 cc, as large as the Zhoukoudian skulls.": "你的族群平均脑容量已达 900 毫升，与周口店头骨相当。",
+  "Brain of 1,100 cc": "脑容量达 1,100 毫升",
+  "Your people's brains average 1,100 cc, approaching those of Neanderthals and modern humans.": "你的族群平均脑容量已达 1,100 毫升，接近尼安德特人与现代人。",
+  "Survive the Early Pleistocene bottleneck": "熬过早更新世瓶颈",
+  "Your people came through the Early Pleistocene bottleneck (930–813 ka), when African populations may have crashed.": "你的族群熬过了早更新世瓶颈（93 万—81.3 万年前），当时非洲的人口可能曾骤然崩溃。",
+  "Adaptive introgression: {name} took {n} variants from {from}: {list}.": "适应性基因渗入：{name} 从 {from} 获得了 {n} 种变异：{list}。",
+  "{name} walk out onto the {bridge} land bridge.": "{name}走上了{bridge}陆桥。",
+  "Land bridges emerge as sea level falls to {m} m: {list}.": "海平面降至{m}米，陆桥露出水面：{list}。",
+  "Sea level rises to {m} m, drowning {list}.": "海平面升至{m}米，{list}被淹没。",
+  "My lineage": "我的谱系",
+  "Events about your own people": "关于你自己族群的事件",
+  "Events about any people of your lineage": "关于你所属谱系中任何族群的事件",
+});

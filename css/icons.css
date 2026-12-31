@@ -1,0 +1,41 @@
+/* custom icon set (js/icons.js) */
+/* Anchor the pin tip to the settlement coordinate. */
+.place.capital > i { display: block; width: 24px; height: 24px; transform: translateY(-8px); line-height: 0; }
+.capital-icon { display: inline-block; width: 24px; height: 24px; vertical-align: -6px; object-fit: contain; pointer-events: none; }
+.place.capital > span { left: 25px; top: 2px; }
+.place.ruined .capital-icon { filter: grayscale(1); }
+#layer:has(option[value="impacts"]:checked) {
+  padding-inline-start: 25px;
+  background-image: url("../assets/icons/layer/layer-impacts@16.png");
+  background-position: 5px center;
+  background-size: 16px;
+  background-repeat: no-repeat;
+}
+img.ico { display: inline-block; vertical-align: -0.2em; width: 1.25em; height: 1.25em; object-fit: contain; image-rendering: auto; pointer-events: none; }
+img.ico-inline { width: 16px; height: 16px; vertical-align: -3px; }
+.small img.ico-inline, .chip img.ico-inline, .m img.ico-inline { width: 14px; height: 14px; vertical-align: -2px; }
+h2 img.ico-inline, .lbl img.ico-inline { width: 18px; height: 18px; }
+img.ico-button { width: 18px; height: 18px; vertical-align: middle; }
+img.ico-tab { width: 22px; height: 22px; display: block; margin: 0 auto 1px; }
+.tab i { font-style: normal; display: block; line-height: 1; }
+img.ico-tree { width: 24px; height: 24px; display: block; }
+.cnode .ci img.ico-tree { margin: auto; }
+.cnode.lock img.ico-tree { opacity: .7; }
+img.ico-ping { width: 26px; height: 26px; filter: drop-shadow(0 0 3px #000c); }
+.ping .ic { line-height: 0; }
+img.ico-big { width: 64px; height: 64px; }
+.logo img.ico { width: 20px; height: 20px; vertical-align: -4px; }
+.logo.big img.ico { width: 64px; height: 64px; }
+#speed button img.ico { width: 16px; height: 16px; }
+#speed button.on img.ico { filter: invert(1) brightness(.35); }
+.btab img.ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; opacity: .85; }
+#tip img.ico-inline { width: 15px; height: 15px; }
+.ev img.ico-inline { width: 16px; height: 16px; }
+.domc img.ico-inline { width: 18px; height: 18px; vertical-align: -4px; }
+#tName img.ico, .plabel img.ico, .stlabel img.ico { width: 13px; height: 13px; vertical-align: -2px; }
+#tip .m img.ico, #tip img.ico { filter: none; }
+.cnode .cc img.ico { width: 10px; height: 10px; vertical-align: -1px; }
+.ico-flip { transform: rotate(180deg); } #ntMin img.ico, #tMini img.ico { width: 16px; height: 16px; } .subtabs img.ico, .sttabs img.ico, .stopts img.ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; } .stml img.ico, .stats span img.ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; } .dbtns img.ico { width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px; } #legend img.ico { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; } #legend .lgt { align-items: center; } #legend .lgt img.ico { margin-right: 6px; }
+.stats span:first-child img.ico { width: 12px; height: 12px; margin-right: 2px; vertical-align: -1px; }
+/* the chosen culture sub-tab is drawn light: its icon goes dark to stay visible */
+.subtabs button.on img.ico { filter: invert(1) brightness(.35); }

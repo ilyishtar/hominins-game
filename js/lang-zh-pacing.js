@@ -1,0 +1,28 @@
+// Simplified Chinese dictionary (pacing & points economy, v13): English template → 简体中文
+window.I18N_DICT = window.I18N_DICT || {};
+window.I18N_DICT.zh = Object.assign(window.I18N_DICT.zh || {}, {
+  "Brain ≥ 820 cc (780 cc with wildfire foraging)": "脑容量 ≥ 820 cc（掌握野火觅食后为 780 cc）",
+  "Power scavenging & marrow": "强力食腐与骨髓",
+  "Driving big cats and hyenas off kills and smashing bones for marrow (Kanjera South, FLK Zinj ~2.0–1.8 Ma). More large-game food where big carnivores hunt, less time for fruit and nuts; selection leans towards meat and a bigger brain.": "从大型猫科动物和鬣狗口中夺走猎物，敲骨吸髓（Kanjera South、FLK Zinj 约 200 万至 180 万年前）。大型食肉动物出没之处大型猎物食物更多，采集果实和坚果的时间减少；选择偏向肉食和更大的脑。",
+  "Persistence hunting": "耐力狩猎",
+  "Running antelope to heat exhaustion in the midday sun, as San and Rarámuri hunters still can (Bramble & Lieberman 2004): +12% on open land, a little less in forests; selection favours endurance and a less hairy body.": "在正午烈日下追赶羚羊直到其热衰竭，桑人和拉拉穆里猎人至今仍能做到（Bramble & Lieberman 2004）：开阔地 +12%，森林中略有减少；自然选择偏好耐力和体毛更少的身体。",
+  "Power scavenging": "强力食腐",
+  "Endurance ≥ 60%": "耐力 ≥ 60%",
+  "Foraging fire-swept land": "野火迹地觅食",
+  "Using wildfires without making them: roasted tubers and animals after a burn, embers carried for a while (chimpanzees at Fongoli forage burnt savanna; Koobi Fora FxJj20 ~1.5 Ma, Wonderwerk ~1.0 Ma). Small gains in tubers, game and honey and fewer predator losses, but no cooking revolution: unlike fire, it does not raise the brain selection favours. Pays only in fire-prone open country. Controlled fire then needs 780 cc instead of 820.": "利用野火而不会生火：火烧后的烤块茎和烤动物，火种能携带一段时间（丰戈利的黑猩猩会在烧过的稀树草原觅食；库比福拉 FxJj20 约 150 万年前，旺德沃克洞约 100 万年前）。块茎、猎物和蜂蜜略有增加，被捕食的损失减少，但没有烹饪革命：与用火不同，它不会提高自然选择所偏好的脑容量。只在易发野火的开阔地区有用。之后掌握用火只需 780 cc，而非 820 cc。",
+  "Digging sticks & tubers": "掘棒与块茎",
+  "Sharpened sticks and bone tools for roots and tubers (Swartkrans ~1.8–1.0 Ma): much more plant food on savannas and dry land. Raw roots are tough, so until fire, selection favours heavier jaws, which crowd the braincase.": "用削尖的木棍和骨器挖掘根茎和块茎（Swartkrans 约 180 万至 100 万年前）：稀树草原和旱地上的植物性食物大增。生根茎坚韧难嚼，因此在用火之前，选择偏向更粗壮的颌骨，挤压脑颅。",
+  "A branch of your people can be followed": "可以改为引导你族群的一个分支",
+  "A land bridge opens near your people: {bridge}": "你的族群附近出现陆桥：{bridge}",
+  "Fast-forward to the next opportunity: full speed, pausing when your people can do something new (5)": "快进到下一个机会：全速运行，当你的族群可以做新的事情时自动暂停（5）",
+  "Let selection guide": "交由自然选择",
+  "Your people evolve the way unguided peoples do: the share of evolution points an unguided people would earn is spent where natural selection pulls hardest. The rest stays yours for deliberate bets.": "你的族群像无人引导的族群一样演化：无人引导的族群本会获得的那部分演化点，会花在自然选择拉力最强的地方。其余的仍归你，用于有意的押注。",
+  "cheaper: opens land just beyond your range": "更便宜：能开辟你领地外紧邻的土地",
+  "New skill within reach: {skill}": "新技能可以学习了：{skill}",
+  "Enough tradition points for {skill}": "传统点已足够学习{skill}",
+  "A trait now matters: {trait}": "一项性状开始起作用：{trait}",
+  "Warning: {w}": "警告：{w}",
+  "Evolution points nearly full": "演化点即将存满",
+  "Enough evolution points for any trait step": "演化点已足够任何一项性状提升",
+  "<b>Space</b> pause, <b>1–4</b> speed, <b>5</b> fast-forward to the next opportunity, <b>F</b> fly to your people, <b>E</b> voyage reach map, <b>M</b> / <b>Shift+M</b> next / previous map layer": "<b>空格</b>暂停 · <b>1–4</b> 速度 · <b>5</b> 快进到下一个机会 · <b>F</b> 飞到你的族群 · <b>E</b> 航海范围地图 · <b>M</b> / <b>Shift+M</b> 下一个 / 上一个地图图层",
+});

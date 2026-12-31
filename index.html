@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hominins</title>
+<link rel="icon" href="assets/brand/app-icon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/app-icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/app-icon-180.png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css?v=138">
+<link rel="stylesheet" href="css/states.css?v=109"><!--states:css-->
+<link rel="stylesheet" href="css/icons.css?v=17"><!--icons:css-->
+<link rel="stylesheet" href="css/menu.css?v=9"><!--menu:css-->
+<script>
+  // Served over http (e.g. via Launch Hominins.bat): use the bundled offline copies in /vendor.
+  // Opened directly from disk (file://): browsers block local modules, so fall back to the CDN.
+  window.HOMININ_LOCAL = location.protocol !== 'file:';
+  (function () {
+    var cdn = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
+    var map = window.HOMININ_LOCAL
+      ? { 'three': './vendor/three/three.module.js', 'three/addons/': './vendor/three/addons/' }
+      : { 'three': cdn + 'build/three.module.js', 'three/addons/': cdn + 'examples/jsm/' };
+    var s = document.createElement('script');
+    s.type = 'importmap';
+    s.textContent = JSON.stringify({ imports: map });
+    document.currentScript.after(s);
+  })();
+</script>
+<style>
+.kind-panel{padding:8px 0;border-bottom:1px solid var(--line,#444)}
+.kind-panel h4{margin:4px 0 8px}
+.kind-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0}
+.kind-row>span:last-child{text-align:right}
+.kind-panel button{margin:2px;padding:3px 6px}
+.kind-panel summary{cursor:pointer;padding:4px 0}
+.kind-exclusive>:not(.kind-panel),.trait[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="globe"></canvas>
+<div id="markers"></div>
+<div id="pings"></div>
+<div id="expBar" style="display:none">⛵ <b>Voyage reach:</b> <span id="expInfo"></span> <button id="expCancel">Close</button></div>
+
+<!-- top bar -->
+<header id="topbar">
+  <div class="brand"><span class="logo">◐</span> HOMININS</div>
+  <div id="clock">
+    <div id="date">1,000,000 years ago</div>
+    <div id="climateLine"></div>
+  </div>
+  <div class="controls">
+    <div class="seg" id="speed">
+      <button data-s="0" title="Pause (Space)">❚❚</button>
+      <button data-s="1" title="Slow">▶</button>
+      <button data-s="2" class="on" title="Normal">▶▶</button>
+      <button data-s="3" title="Fast">▶▶▶</button>
+      <button data-s="4" title="Fastest">⏩</button>
+      <button data-s="5" title="Fast-forward to the next opportunity: full speed, pausing when your people can do something new (5)">⏭</button>
+    </div>
+    <span id="yps" class="yps"></span>
+    <select id="layer" title="Map layer">
+      <option value="pop">Populations</option>
+      <option value="settlement">Settlement preferences</option>
+      <option value="density">Population density</option>
+      <option value="anc">Ancestry map</option>
+      <option value="contact">Contact zones (peace ↔ violence)</option>
+      <option value="tools">Tool cultures</option>
+      <option value="life">Lifeways</option>
+      <option value="food">Main food source</option>
+      <option value="landuse">Land use & overhunting</option>
+      <option value="wild">Wild ancestors of domesticates</option>
+      <option value="karst">Caves & karst</option>
+      <option value="death">Main cause of death</option>
+      <option value="animal">Diet: % animal foods</option>
+      <option value="social">Social systems</option>
+      <option value="trait">Trait / gene map</option>
+      <option value="cap">Habitability (your group)</option>
+      <option value="limit">Limiting factor (your group)</option>
+      <option value="temp">Temperature</option>
+      <option value="none">Biomes only</option>
+    </select>
+    <select id="ancFrame" title="Which lineages ancestry is measured against: those of today, of 400,000 years ago or of two million years ago" style="display:none"></select>
+    <select id="ancLin" title="Ancestry of lineage" style="display:none"></select>
+    <select id="ancKind" title="Which DNA to map: the whole genome, the father line (Y chromosome) or the mother line (mtDNA)" style="display:none"><option value="auto">Genome</option><option value="y">Y chromosome</option><option value="mt">mtDNA</option></select>
+    <select id="traitSel" title="Trait or gene to map" style="display:none"></select>
+    <button id="menuBtn" class="noico" title="Menu: save, load, options (Esc)">Menu</button>
+  </div>
+</header>
+
+<!-- left: tracked population -->
+<aside id="left" class="panel">
+  <div id="noTrack">
+    <div class="nth"><h2>Choose a population</h2><button id="ntMin" class="icon" title="Collapse: just watch the world">▴</button></div>
+    <p>Pick a population to guide. The others evolve on their own. <select id="pickKind" hidden aria-label="Choose a kind"></select></p>
+    <div id="pickSort" role="group" aria-label="Sort populations"><span class="lbl">Sort</span><button type="button" data-sort="lineage">Lineage</button><button type="button" data-sort="name">Name</button><button type="button" data-sort="pop">Population</button></div>
+    <div id="pickList"></div>
+  </div>
+  <div id="trackView" style="display:none">
+    <div class="ph">
+      <span class="sw" id="tSwatch"></span>
+      <div>
+        <div id="tName" class="tname"></div>
+        <div id="tLin" class="tlin"></div>
+      </div>
+      <button id="tFocus" class="icon" title="Fly to (F)">◎</button>
+      <button id="tSwitch" class="icon" title="Track another population">⇄</button>
+      <button id="tMini" class="icon" title="Collapse / expand panel">▴</button>
+    </div>
+    <div class="pointsRow">
+      <span class="pt" title="Evolution points: spent on biology, genes and social systems">🧬 <b id="epV"></b><small>EP</small> <small id="epR" class="rate"></small></span>
+      <span class="pt" title="Tradition points: spent on skills. Grow with population, brain size and especially language">💡 <b id="cpV"></b><small>TP</small> <small id="cpR" class="rate"></small></span>
+      <button id="tExped" title="Show where your voyagers could reach by sea (E). Voyages set out on their own.">⛵ Reach</button>
+    </div>
+    <div id="trouble" class="trouble" style="display:none"></div>
+    <div id="tips" class="tips" style="display:none"></div>
+    <div class="tabs">
+      <button class="tab on" data-tab="ovr" title="Overview"><i>◉</i><span>Overview</span></button>
+      <button class="tab" data-tab="bio" title="Biology: traits"><i>🧠</i><span>Biology</span></button>
+      <button class="tab" data-tab="gen" title="Genes of large effect. They arise by mutation and spread if selection favours them"><i>🧬</i><span>Genes</span></button>
+      <button class="tab" data-tab="eco" title="Ecology: diet, energy, life & death"><i>🍖</i><span>Ecology</span></button>
+      <button class="tab" data-tab="soc" title="Society: relations, beliefs, mating, lifeways"><i>👥</i><span>Society</span></button>
+      <button class="tab" data-tab="cul" title="Culture: skills spread from neighbours and fade where useless"><i>💡</i><span>Culture</span></button>
+      <button class="tab" data-tab="des" title="Milestones & destinies"><i>★</i><span>Goals</span></button>
+    </div>
+    <div class="tabwrap">
+      <div id="tabOvr" class="tabbody">
+        <div class="stats" id="tStats"></div>
+        <div id="spark" class="spark"></div>
+        <div class="anc">
+          <div class="lbl">Genetic ancestry</div>
+          <div class="ancbar" id="tAnc"></div>
+          <div id="tAncTxt" class="small"></div>
+        </div>
+        <div class="lbl">Policies</div>
+        <div class="policy">
+          <label class="chk" title="Your people evolve the way unguided peoples do: the share of evolution points an unguided people would earn is spent where natural selection pulls hardest. The rest stays yours for deliberate bets."><input type="checkbox" id="pAuto"> Let selection guide</label>
+        </div>
+      </div>
+      <div id="tabBio" class="tabbody" style="display:none"></div>
+      <div id="tabGen" class="tabbody" style="display:none"></div>
+      <div id="tabEco" class="tabbody" style="display:none"></div>
+      <div id="tabSoc" class="tabbody" style="display:none"></div>
+      <div id="tabCul" class="tabbody" style="display:none"></div>
+      <div id="tabDes" class="tabbody" style="display:none"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- right: events -->
+<aside id="right" class="panel">
+  <div class="rh">
+    <h3>Chronicle</h3>
+    <div class="seg small" id="evFilter">
+      <button data-f="all" class="on">All</button>
+      <button data-f="key">Key</button>
+      <button data-f="mine" title="Events about your own people">Mine</button>
+      <button data-f="lin" title="Events about any people of your lineage">My lineage</button>
+    </div>
+  </div>
+  <div id="events"></div>
+</aside>
+
+<!-- bottom drawer -->
+<section id="bottom">
+  <div id="bottomGrip" role="separator" aria-orientation="horizontal" aria-label="Resize bottom panel" tabindex="0" title="Drag to resize the bottom panel"></div>
+  <div class="btabs">
+    <button class="btab on" data-b="tree">Phylogeny &amp; gene flow</button>
+    <button class="btab" data-b="clim">Climate record</button>
+    <button class="btab" data-b="pops">All populations</button>
+    <button class="btab" data-b="stats">Statistics</button>
+    <button class="btab" id="collapse" title="Collapse">▾</button>
+  </div>
+  <div class="bbody" id="bTree"><canvas id="treeCv"></canvas><div class="treeCtl"><button id="treeLevel" title="Switch between the tree of lineages and the populations (peoples) within one lineage, with their splits, mergers and admixture">Peoples ▸</button><select id="kindTree" hidden aria-label="Kind"></select><span class="tseg" id="treeShow" title="Which lineages to draw"><button data-v="living">Living</button><button data-v="all">All</button><button data-v="mine">Mine &amp; kin</button></span><span class="tseg" id="treeSpan" title="Time span of the chart"><button data-v="sofar">So far</button><button data-v="full">To the present</button></span></div></div>
+  <div class="bbody" id="bClim" style="display:none"><canvas id="climCv"></canvas></div>
+  <div class="bbody" id="bPops" style="display:none"><div id="popTable"></div></div>
+  <div class="bbody" id="bStats" style="display:none"><canvas id="statsCv"></canvas><div class="statCtl"><select id="statKey" title="What to chart"></select><select id="statCmp" title="Compare with"><option value="lineages">vs. other lineages</option><option value="mine">vs. my lineage's other groups</option><option value="all">vs. all large populations</option><option value="none">mine only</option></select></div></div>
+</section>
+
+<div id="tip"></div>
+<div id="legend"></div>
+
+<div id="modal" class="modal">
+  <div class="card" id="modalCard"></div>
+</div>
+
+<div id="startScreen" class="noico"></div><!--menu:start screen, built by js/menu.js-->
+<div id="pauseMenu" class="noico"></div><!--menu:in-game menu-->
+
+<div id="loading">
+  <div class="lcard">
+    <div class="logo big">◐</div>
+    <h1>HOMININS</h1>
+    <p id="loadMsg">Loading…</p>
+    <div class="lbar"><div id="loadBar"></div></div>
+  </div>
+</div>
+
+<script src="js/i18n.js?v=15"></script><!--i18n:core-->
+<script src="js/lang-zh.js?v=11"></script><!--i18n:zh-->
+<script src="js/lang-zh-bio.js?v=15"></script><script src="js/lang-zh-sim.js?v=15"></script><script src="js/lang-zh-ui.js?v=24"></script><script src="js/lang-zh-misc.js?v=14"></script><script src="js/lang-zh-states.js?v=15"></script><script src="js/lang-zh-anatomy.js?v=2"></script><script src="js/lang-zh-ecotype.js?v=1"></script><script src="js/lang-zh-disease.js?v=2"></script><script src="js/lang-zh-taboos.js?v=3"></script><!--i18n:dicts-->
+<script src="js/lang-zh-genetics.js?v=2"></script><!--i18n:genetics-->
+<script src="js/lang-zh-warn.js?v=1"></script><script src="js/lang-zh-epi.js?v=1"></script><script src="js/lang-zh-fix-gen.js?v=1"></script><script src="js/lang-zh-fix-lineage.js?v=1"></script><script src="js/lang-zh-fix-eco.js?v=1"></script><script src="js/lang-zh-fix-chron.js?v=1"></script><script src="js/lang-zh-fix-arch.js?v=8"></script><script src="js/lang-zh-pacing.js?v=3"></script><script src="js/lang-zh-legible.js?v=1"></script><script src="js/lang-zh-branch.js?v=1"></script><script src="js/lang-zh-engine.js?v=1"></script><script src="js/lang-zh-culture.js?v=2"></script><script src="js/lang-zh-genmodel.js?v=1"></script><script src="js/lang-zh-techbio.js?v=5"></script><script src="js/lang-zh-pandemic.js?v=1"></script><script src="js/lang-zh-demog.js?v=1"></script><script src="js/lang-zh-mhc.js?v=1"></script><script src="js/lang-zh-end.js?v=3"></script><script src="js/lang-zh-interglacial.js?v=3"></script><script src="js/lang-zh-demography.js?v=1"></script><script src="js/lang-zh-climate.js?v=4"></script><script src="js/lang-zh-fortunes.js?v=1"></script><script src="js/lang-zh-nuclear.js?v=1"></script><script src="js/lang-zh-space.js?v=4"></script><script src="js/lang-zh-sky.js?v=1"></script><script src="js/lang-zh-history.js?v=8"></script><script src="js/lang-zh-events.js?v=2"></script><script src="js/lang-zh-future.js?v=3"></script><!--i18n:dicts-->
+<script src="js/lang-zh-cues.js?v=6"></script><!--i18n:cues-->
+<script src="js/lang-zh-frames.js?v=2"></script><script src="js/lang-zh-beyond.js?v=2"></script><script src="js/lang-zh-states2.js?v=7"></script><!--i18n:beyond, states window-->
+<script src="js/lang-zh-memory.js?v=1"></script><script src="js/lang-zh-recognition.js?v=1"></script><script src="js/lang-zh-alliances.js?v=1"></script><script src="js/lang-zh-faiths.js?v=3"></script><script src="js/lang-zh-houses.js?v=1"></script><script src="js/lang-zh-trade.js?v=1"></script><script src="js/lang-zh-identity.js?v=2"></script><script src="js/lang-zh-govern.js?v=1"></script><script src="js/lang-zh-modern.js?v=1"></script><script src="js/lang-zh-decolon.js?v=1"></script><script src="js/lang-zh-satellites.js?v=1"></script><script src="js/lang-zh-migration.js?v=1"></script><script src="js/lang-zh-shocks.js?v=2"></script><!--i18n:state modules, one per js/states-<module>.js-->
+<script src="js/audio-catalog.js?v=1"></script><script src="js/audio.js?v=6"></script>
+<script src="js/lang-zh-gaps.js?v=2"></script><script src="js/lang-zh-menu.js?v=7"></script><script src="js/menu-globe.js?v=7"></script><script src="js/menu.js?v=18"></script><!--menu:js (early, so the start screen shows while the world loads)-->
+<script src="js/climate.js?v=102"></script>
+<script src="js/world.js?v=111"></script>
+<script src="js/lang-zh-kinds.js?v=3"></script>
+<script src="js/biology.js?v=122"></script>
+<script src="js/lang-data.js?v=1"></script><script src="js/lang.js?v=14"></script><!--states:lang-->
+<script src="js/states-techs.js?v=112"></script><!--states:techs-->
+<script src="js/many-kinds.js"></script>
+<script src="js/kind-ocean.js"></script>
+<script src="js/kind-panels.js"></script>
+<script src="js/history-ancient-atlas.js?v=2"></script>
+<script src="js/history-modern-geography.js?v=1"></script>
+<script src="js/history-modern-atlas.js?v=5"></script>
+<script src="js/history-modern-populations.js?v=1"></script>
+<script src="js/history-diaspora.js?v=1"></script>
+<script src="js/history-ancestry.js?v=1"></script>
+<script src="js/history-1950-flags.js?v=2"></script>
+<script src="js/history-identity.js?v=3"></script>
+<script src="js/history-annals.js?v=2"></script>
+<script src="js/history-town-founding.js?v=2"></script><script src="js/history-starts.js?v=8"></script><script src="js/sim.js?v=177"></script>
+<script src="js/taboos.js?v=13"></script><!--taboos:js-->
+<script src="js/skill-fold.js?v=3"></script><script src="js/tree.js?v=107"></script>
+<script src="js/ui.js?v=170"></script>
+<script src="js/flag-symbols.js?v=13"></script>
+<script src="js/states.js?v=132"></script><!--states:js-->
+<script src="js/states-memory.js?v=2"></script><script src="js/states-recognition.js?v=4"></script><script src="js/states-alliances.js?v=3"></script><script src="js/states-faiths.js?v=7"></script><script src="js/states-houses.js?v=3"></script><script src="js/states-trade.js?v=4"></script><script src="js/states-identity.js?v=4"></script><script src="js/states-govern.js?v=3"></script><script src="js/states-modern.js?v=5"></script><script src="js/states-decolon.js?v=2"></script><script src="js/states-satellites.js?v=2"></script><script src="js/states-migration.js?v=2"></script><script src="js/states-shocks.js?v=3"></script><script src="js/states-climate.js?v=6"></script><script src="js/states-fortunes.js?v=1"></script><script src="js/states-nuclear.js?v=5"></script><script src="js/states-space.js?v=9"></script><script src="js/impacts.js?v=5"></script><!--states:modules (docs/states-ext-api.md): after states.js, before states-ui.js; memory and recognition first-->
+<script src="js/icon-pack.js"></script>
+<script src="js/states-ui.js?v=134"></script>
+<script src="js/endscreen.js?v=5"></script><!--endscreen:js-->
+<script src="js/disease.js?v=11"></script><!--disease:js-->
+<script src="js/ephemeris.js?v=2"></script><script src="js/sky-events.js?v=1"></script><script src="js/globe-contours.js?v=1"></script><script src="js/render.js?v=128"></script>
+<script src="js/icon-data.js?v=21"></script><!--icons:data-->
+<script src="js/icons.js?v=27"></script><!--icons:js-->
+<script>GameAudio.bind(Sim);</script>
+</body>
+</html>
